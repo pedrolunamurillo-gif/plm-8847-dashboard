@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Pedro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{--bg:#0a0e1a;--surface:#111827;--surface2:#1a2234;--border:#1f2d45;--text:#e8edf5;--muted:#6b7a9a;--accent:#3b7ff5;--accent2:#00c9a7;--gold:#f0b429;--red:#ef4444;--green:#22c55e;--purple:#a78bfa;--orange:#fb923c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-size:18px;font-weight:700}.logo span{color:var(--accent)}
+.last-update{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.update-btn{background:var(--accent);color:white;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.tabs{display:flex;gap:4px;padding:16px 32px 0;border-bottom:1px solid var(--border);background:var(--surface)}
+.tab{padding:10px 20px;border-radius:8px 8px 0 0;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);border:none;background:transparent;border-bottom:2px solid transparent}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(59,127,245,0.08)}
+.main{padding:28px 32px;max-width:1400px;margin:0 auto}
+.section{display:none}.section.active{display:block}
+/* hero */
+.hero{background:linear-gradient(135deg,#111827,#1a2234);border:1px solid var(--border);border-radius:16px;padding:32px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between}
+.hero h2{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.hero-total{font-size:46px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:-2px}
+.hero-sub{font-size:13px;color:var(--muted);margin-top:6px}
+/* cards */
+.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.cards-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600}
+.card-value{font-size:24px;font-weight:700;font-family:'JetBrains Mono',monospace;margin-bottom:4px}
+.card-sub{font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+/* charts */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.chart-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px}
+.chart-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px}
+/* tables */
+.table-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.table-title{font-size:14px;font-weight:600}
+.badge{font-size:11px;padding:3px 10px;border-radius:100px;font-weight:600}
+.badge-blue{background:rgba(59,127,245,0.15);color:var(--accent)}
+.badge-green{background:rgba(0,201,167,0.15);color:var(--accent2)}
+.badge-gold{background:rgba(240,180,41,0.15);color:var(--gold)}
+.badge-gp{background:rgba(34,197,94,0.15);color:var(--green)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 20px;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)}
+td{padding:11px 20px;font-size:13px;border-bottom:1px solid rgba(31,45,69,0.5)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(59,127,245,0.04)}
+.mono{font-family:'JetBrains Mono',monospace}
+.ticker{font-family:'JetBrains Mono',monospace;font-weight:600}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.tag{font-size:10px;padding:2px 8px;border-radius:100px;font-weight:600;text-transform:uppercase}
+.tag-dca{background:rgba(59,127,245,0.15);color:var(--accent)}
+.tag-hold{background:rgba(0,201,167,0.15);color:var(--accent2)}
+.tag-crypto{background:rgba(240,180,41,0.15);color:var(--gold)}
+.tag-spec{background:rgba(239,68,68,0.15);color:var(--red)}
+.pill{font-size:11px;padding:2px 8px;border-radius:100px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.pill-pos{background:rgba(34,197,94,0.12);color:var(--green)}
+.pill-neg{background:rgba(239,68,68,0.12);color:var(--red)}
+/* rankings */
+.rankings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.rank-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.rank-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px}
+.rank-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(31,45,69,0.4)}
+.rank-row:last-child{border-bottom:none}
+/* ib bar */
+.ib-bar-wrap{width:220px;background:var(--border);border-radius:100px;height:8px;margin-bottom:6px}
+.ib-bar-fill{height:8px;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s ease}
+/* divider */
+.divider{display:flex;align-items:center;gap:16px;margin:28px 0 20px}
+.divider-line{flex:1;height:1px;background:var(--border)}
+.divider-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;white-space:nowrap}
+/* patrimonial cards */
+.card-locked{background:rgba(240,180,41,0.04);border-color:rgba(240,180,41,0.2)}
+.card-locked-blue{background:rgba(59,127,245,0.04);border-color:rgba(59,127,245,0.2)}
+/* glosario */
+.glosario{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:4px;margin-bottom:20px}
+.glosario-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px}
+.glosario-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.glosario-item{display:flex;flex-direction:column;gap:6px}
+.glosario-desc{font-size:12px;color:var(--muted);line-height:1.5}
+/* proyecciones */
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.proj-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px}
+.proj-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px}
+.proj-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.proj-label{font-size:13px;color:var(--muted)}
+.proj-val{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600}
+.proj-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+/* seguros */
+.poliza-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.poliza-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.full-chart-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+/* dca */
+.dca-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.dca-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px}
+.dca-bar-wrap{flex:1;background:var(--border);border-radius:100px;height:6px}
+.dca-bar{height:6px;border-radius:100px}
+.theme-card{background:linear-gradient(135deg,rgba(59,127,245,0.1),rgba(0,201,167,0.05));border:1px solid rgba(59,127,245,0.3);border-radius:10px;padding:16px;margin-bottom:16px}
+.edit-input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;font-size:13px;font-family:'JetBrains Mono',monospace;width:120px}
+.save-btn{background:var(--accent2);color:var(--bg);border:none;padding:7px 16px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
+.step-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.radar-card{background:linear-gradient(135deg,rgba(59,127,245,0.08),rgba(0,201,167,0.04));border:1px solid rgba(59,127,245,0.25);border-radius:10px;padding:16px;margin-top:16px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">Portfolio <span>Pedro</span></div>
+  <div class="last-update">Última actualización: 15 agosto 2026</div>
+  <button class="update-btn" onclick="showTab('dca')">Actualizar portafolio (día 15)</button>
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+  <button class="tab" onclick="showTab('bitso')">🟣 Bitso</button>
+  <button class="tab" onclick="showTab('etoro')">🟢 eToro</button>
+  <button class="tab" onclick="showTab('seguros')">🛡️ Seguros</button>
+  <button class="tab" onclick="showTab('wf')">🏦 Wells Fargo</button>
+  <button class="tab" onclick="showTab('proyecciones')">📈 Proyecciones</button>
+  <button class="tab" onclick="showTab('dca')">🗓️ DCA</button>
+</div>
+<div class="main">
+
+<!-- ==================== DASHBOARD ==================== -->
+<div id="tab-dashboard" class="section active">
+
+  <div style="font-size:11px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px">💼 Portafolio activo — Líquido</div>
+  <div class="hero">
+    <div>
+      <h2>Total activo en mercado</h2>
+      <div class="hero-total">$4,763 <span style="font-size:22px;color:var(--muted)">USD</span></div>
+      <div class="hero-sub">Bitso inversiones · eToro · Crypto</div>
+      <div style="display:flex;gap:24px;margin-top:14px">
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:2px">G/P mercado Mayo→Ago</div><div style="font-size:20px;font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace">+$593 USD</div></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:2px">Rentabilidad período</div><div style="font-size:20px;font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace">+26.4%</div></div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Meta Interactive Brokers</div>
+      <div class="ib-bar-wrap" style="margin-left:auto"><div class="ib-bar-fill" id="ib-bar" style="width:0%"></div></div>
+      <div style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace">Acciones: <strong style="color:var(--accent2)">$4,342</strong> / $10,000 USD · 43%</div>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card"><div class="card-label"><span class="dot" style="background:var(--purple)"></span>Bitso inversiones</div><div class="card-value" style="color:var(--purple)">$3,309</div><div class="card-sub">G/P: <span class="pos">+$315 (+8.5%)</span></div></div>
+    <div class="card"><div class="card-label"><span class="dot" style="background:var(--accent2)"></span>eToro</div><div class="card-value" style="color:var(--accent2)">$1,033</div><div class="card-sub">G/P: <span class="pos">+$278 (+36.9%)</span></div></div>
+    <div class="card"><div class="card-label"><span class="dot" style="background:var(--gold)"></span>Crypto Bitso</div><div class="card-value" style="color:var(--gold)">$421</div><div class="card-sub">BTC · ETH · SOL · otros</div></div>
+    <div class="card"><div class="card-label">Meta IB</div><div class="card-value" style="color:var(--accent2)">43%</div><div class="card-sub">~10 meses para llegar</div></div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-box">
+      <div class="chart-title">Distribución portafolio activo</div>
+      <div style="position:relative;height:200px"><canvas id="dist-chart"></canvas></div>
+      <div class="legend" id="dist-legend"></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">G/P mercado Mayo→Agosto — Bitso vs eToro</div>
+      <div style="position:relative;height:200px"><canvas id="gp-chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="rankings-grid">
+    <div class="rank-box">
+      <div class="rank-title">🏆 Top ganadoras — G/P mercado puro</div>
+      <div class="rank-row"><span style="width:24px;text-align:center">🥇</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;flex:1">AAPL</span><span class="pos mono">+$97.15</span><span class="pill pill-pos" style="margin-left:8px">+76.5%</span></div>
+      <div class="rank-row"><span style="width:24px;text-align:center">🥈</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;flex:1">NVDA</span><span class="pos mono">+$91.62</span><span class="pill pill-pos" style="margin-left:8px">+138%</span></div>
+      <div class="rank-row"><span style="width:24px;text-align:center">🥉</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;flex:1">QQQ Bitso</span><span class="pos mono">+$182.47</span><span class="pill pill-pos" style="margin-left:8px">+34.2%</span></div>
+      <div class="rank-row"><span style="width:24px;text-align:center">4</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;flex:1">GOOG</span><span class="pos mono">+$24.00</span><span class="pill pill-pos" style="margin-left:8px">+100%</span></div>
+      <div class="rank-row"><span style="width:24px;text-align:center">5</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;flex:1">MELI total</span><span class="pos mono">+$54.95</span><span class="pill pill-pos" style="margin-left:8px">+17%</span></div>
+    </div>
+    <div class="rank-box">
+      <div class="rank-title">🔴 Posiciones en negativo</div>
+      <div class="rank-row"><span style="width:24px;text-align:center">1</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;flex:1">BNO</span><span class="neg mono">-$17.55</span><span class="pill pill-neg" style="margin-left:8px">-10.1%</span></div>
+      <div class="rank-row"><span style="width:24px;text-align:center">2</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;flex:1">COST eToro</span><span class="neg mono">-$4.72</span><span class="pill pill-neg" style="margin-left:8px">-10.6%</span></div>
+      <div class="rank-row"><span style="width:24px;text-align:center">3</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;flex:1">GLD</span><span class="neg mono">-$5.40</span><span class="pill pill-neg" style="margin-left:8px">-3.8%</span></div>
+      <div style="margin-top:14px;padding:12px;background:rgba(239,68,68,0.05);border-radius:8px;border:1px solid rgba(239,68,68,0.12);font-size:12px;color:var(--muted);line-height:1.6">BNO y energía en hold sin agregar. GLD pérdida menor dentro de tolerancia.</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-label">🔒 Base patrimonial — No líquida / Largo plazo</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="cards-grid-2" style="max-width:700px">
+    <div class="card card-locked">
+      <div class="card-label"><span class="dot" style="background:var(--gold)"></span>Seguros Monterrey</div>
+      <div class="card-value" style="color:var(--gold)">$24,286</div>
+      <div class="card-sub">48,296 UDIs · 2 pólizas · Vence 2053</div>
+      <div style="margin-top:8px;font-size:11px;color:var(--muted);font-style:italic">No rescatable sin penalización · Retiro a los 65</div>
+    </div>
+    <div class="card card-locked-blue">
+      <div class="card-label"><span class="dot" style="background:var(--accent)"></span>Wells Fargo</div>
+      <div class="card-value" style="color:var(--accent)">$30,000</div>
+      <div class="card-sub">Fondo de emergencia · No invertir</div>
+      <div style="margin-top:8px;font-size:11px;color:var(--muted);font-style:italic">Reserva intocable · Pendiente ITIN → HYSA</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== BITSO ==================== -->
+<div id="tab-bitso" class="section">
+  <div class="table-box">
+    <div class="table-header">
+      <div class="table-title">Bitso — ETFs & Acciones</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge badge-blue">$3,309 USD</span>
+        <span class="badge badge-gp">+$315 G/P mercado</span>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Ticker</th><th>Nombre</th><th>Shares</th><th>Valor USD</th><th>G/P Mercado</th><th>G/P %</th><th>Estrategia</th></tr></thead>
+      <tbody>
+        <tr><td class="ticker">QQQ</td><td>Invesco QQQ</td><td class="mono">1.112</td><td class="mono">$812.99</td><td class="pos mono">+$182.47</td><td><span class="pill pill-pos">+34.2%</span></td><td><span class="tag tag-dca">DCA</span></td></tr>
+        <tr><td class="ticker">VOO</td><td>Vanguard S&P 500</td><td class="mono">0.872</td><td class="mono">$622.36</td><td class="pos mono">+$76.49</td><td><span class="pill pill-pos">+18.6%</span></td><td><span class="tag tag-dca">DCA</span></td></tr>
+        <tr><td class="ticker">MELI</td><td>Mercado Libre</td><td class="mono">0.163</td><td class="mono">$300.79</td><td class="pos mono">+$39.84</td><td><span class="pill pill-pos">+15.3%</span></td><td><span class="tag tag-dca">DCA</span></td></tr>
+        <tr><td class="ticker">VHT</td><td>Vanguard Health Care</td><td class="mono">0.958</td><td class="mono">$301.56</td><td class="pos mono">+$14.42</td><td><span class="pill pill-pos">+5.3%</span></td><td><span class="tag tag-dca">DCA</span></td></tr>
+        <tr><td class="ticker">CVX</td><td>Chevron</td><td class="mono">1.000</td><td class="mono">$200.00</td><td class="pos mono">+$9.32</td><td><span class="pill pill-pos">+4.8%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">VEU</td><td>Vanguard All-World Ex-US</td><td class="mono">3.106</td><td class="mono">$266.10</td><td class="pos mono">+$9.07</td><td><span class="pill pill-pos">+5.2%</span></td><td><span class="tag tag-dca">DCA</span></td></tr>
+        <tr><td class="ticker">BRK.B</td><td>Berkshire Hathaway</td><td class="mono">0.295</td><td class="mono">$148.48</td><td class="pos mono">+$5.34</td><td><span class="pill pill-pos">+3.9%</span></td><td><span class="tag tag-dca">DCA</span></td></tr>
+        <tr><td class="ticker">COST</td><td>Costco</td><td class="mono">0.093</td><td class="mono">$88.95</td><td class="pos mono">+$2.71</td><td><span class="pill pill-pos">+3.2%</span></td><td><span class="tag tag-dca">DCA</span></td></tr>
+        <tr><td class="ticker">XOM</td><td>Exxon Mobil</td><td class="mono">1.000</td><td class="mono">$160.16</td><td class="pos mono">+$3.99</td><td><span class="pill pill-pos">+2.5%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">BND</td><td>Vanguard Bond Market</td><td class="mono">1.614</td><td class="mono">$116.73</td><td class="pos mono">+$0.56</td><td><span class="pill pill-pos">+0.5%</span></td><td><span class="tag tag-dca">DCA</span></td></tr>
+        <tr><td class="ticker">GLD</td><td>SPDR Gold Trust</td><td class="mono">0.336</td><td class="mono">$134.77</td><td class="neg mono">-$5.40</td><td><span class="pill pill-neg">-3.8%</span></td><td><span class="tag tag-dca">DCA</span></td></tr>
+        <tr><td class="ticker">BNO</td><td>US Brent Oil Fund</td><td class="mono">3.084</td><td class="mono">$156.18</td><td class="neg mono">-$17.55</td><td><span class="pill pill-neg">-10.1%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-box">
+    <div class="table-header">
+      <div class="table-title">Bitso — Crypto</div>
+      <span class="badge badge-gold">$421 USD</span>
+    </div>
+    <table>
+      <thead><tr><th>Ticker</th><th>Nombre</th><th>Cantidad</th><th>Valor USD</th><th>Tipo</th></tr></thead>
+      <tbody>
+        <tr><td class="ticker">BTC</td><td>Bitcoin</td><td class="mono">0.00329596</td><td class="mono">$207.86</td><td><span class="tag tag-crypto">Core</span></td></tr>
+        <tr><td class="ticker">SOL</td><td>Solana</td><td class="mono">1.5335674</td><td class="mono">$115.76</td><td><span class="tag tag-crypto">Core</span></td></tr>
+        <tr><td class="ticker">ETH</td><td>Ether</td><td class="mono">0.03378158</td><td class="mono">$63.57</td><td><span class="tag tag-crypto">Core</span></td></tr>
+        <tr><td class="ticker">PEPE</td><td>Pepe</td><td class="mono">5,528,025.71</td><td class="mono">$14.65</td><td><span class="tag tag-spec">Especulativo</span></td></tr>
+        <tr><td class="ticker">DOGE</td><td>Dogecoin</td><td class="mono">154.83</td><td class="mono">$10.82</td><td><span class="tag tag-spec">Especulativo</span></td></tr>
+        <tr><td class="ticker">USDC</td><td>Digital Dollars</td><td class="mono">5.76</td><td class="mono">$5.76</td><td><span class="tag tag-hold">Estable</span></td></tr>
+        <tr><td class="ticker">MXN</td><td>Mexican Pesos</td><td class="mono">34.72 MXN</td><td class="mono">$2.03</td><td><span class="tag tag-hold">Cash</span></td></tr>
+        <tr><td class="ticker">MANA</td><td>Mana</td><td class="mono">8.57</td><td class="mono">$0.55</td><td><span class="tag tag-spec">Especulativo</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="glosario">
+    <div class="glosario-title">📖 Glosario de estrategias</div>
+    <div class="glosario-grid">
+      <div class="glosario-item"><span class="tag tag-dca" style="width:fit-content">DCA</span><div class="glosario-desc"><strong style="color:var(--text)">Dollar Cost Averaging</strong><br>Compra mensual fija el día 15, sin importar el precio. Se acumula gradualmente.</div></div>
+      <div class="glosario-item"><span class="tag tag-hold" style="width:fit-content">Hold</span><div class="glosario-desc"><strong style="color:var(--text)">Mantener posición</strong><br>No se vende ni se agrega. Se deja crecer con el mercado a largo plazo.</div></div>
+      <div class="glosario-item"><span class="tag tag-crypto" style="width:fit-content">Core</span><div class="glosario-desc"><strong style="color:var(--text)">Cripto núcleo</strong><br>BTC, ETH, SOL. Separado del plan de inversión en acciones y ETFs.</div></div>
+      <div class="glosario-item"><span class="tag tag-spec" style="width:fit-content">Especulativo</span><div class="glosario-desc"><strong style="color:var(--text)">Alta volatilidad</strong><br>PEPE, DOGE, MANA. Posiciones pequeñas sin plan de agregar más.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ETORO ==================== -->
+<div id="tab-etoro" class="section">
+  <div class="table-box">
+    <div class="table-header">
+      <div class="table-title">eToro — Acciones (Hold, sin agregar)</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge badge-green">$1,033 USD</span>
+        <span class="badge badge-gp">+$278 G/P · +36.9%</span>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Ticker</th><th>Nombre</th><th>Precio</th><th>Valor USD</th><th>G/P Mercado</th><th>G/P %</th><th>Estrategia</th></tr></thead>
+      <tbody>
+        <tr><td class="ticker">NVDA</td><td>Nvidia</td><td class="mono">225.16</td><td class="mono">$158.19</td><td class="pos mono">+$91.62</td><td><span class="pill pill-pos">+138%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">AAPL</td><td>Apple</td><td class="mono">305.93</td><td class="mono">$224.34</td><td class="pos mono">+$97.15</td><td><span class="pill pill-pos">+76.5%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">GOOG</td><td>Alphabet</td><td class="mono">343.54</td><td class="mono">$48.05</td><td class="pos mono">+$24.00</td><td><span class="pill pill-pos">+100%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">NU</td><td>Nubank</td><td class="mono">15.23</td><td class="mono">$76.48</td><td class="pos mono">+$16.43</td><td><span class="pill pill-pos">+27.4%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">AMZN</td><td>Amazon</td><td class="mono">262.65</td><td class="mono">$56.06</td><td class="pos mono">+$11.33</td><td><span class="pill pill-pos">+25.3%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">MSFT</td><td>Microsoft</td><td class="mono">495.40</td><td class="mono">$36.14</td><td class="pos mono">+$6.16</td><td><span class="pill pill-pos">+20.5%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">MELI</td><td>Mercado Libre</td><td class="mono">1,844.58</td><td class="mono">$91.30</td><td class="pos mono">+$15.11</td><td><span class="pill pill-pos">+19.8%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">NFLX</td><td>Netflix</td><td class="mono">78.16</td><td class="mono">$74.62</td><td class="pos mono">+$9.46</td><td><span class="pill pill-pos">+14.6%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">VHT</td><td>Vanguard Health Care</td><td class="mono">314.70</td><td class="mono">$67.62</td><td class="pos mono">+$7.73</td><td><span class="pill pill-pos">+12.9%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">QQQ</td><td>Invesco QQQ</td><td class="mono">731.07</td><td class="mono">$112.47</td><td class="pos mono">+$2.28</td><td><span class="pill pill-pos">+2.1%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">BRK.B</td><td>Berkshire Hathaway</td><td class="mono">504.03</td><td class="mono">$48.07</td><td class="pos mono">+$2.51</td><td><span class="pill pill-pos">+5.5%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+        <tr><td class="ticker">COST</td><td>Costco</td><td class="mono">961.10</td><td class="mono">$39.78</td><td class="neg mono">-$4.72</td><td><span class="pill pill-neg">-10.6%</span></td><td><span class="tag tag-hold">Hold</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="glosario">
+    <div class="glosario-title">📖 Glosario de estrategias</div>
+    <div class="glosario-grid" style="grid-template-columns:1fr 1fr;max-width:600px">
+      <div class="glosario-item"><span class="tag tag-hold" style="width:fit-content">Hold</span><div class="glosario-desc"><strong style="color:var(--text)">Mantener posición</strong><br>No se vende ni se agrega. eToro es un portafolio de crecimiento pasivo — se deja trabajar solo sin intervención mensual.</div></div>
+      <div class="glosario-item" style="padding-top:4px"><div class="glosario-desc" style="margin-top:6px">Todo el DCA mensual va a <strong style="color:var(--text)">Bitso</strong>. En eToro no se hacen compras nuevas — solo se monitorea el crecimiento.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SEGUROS ==================== -->
+<div id="tab-seguros" class="section">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+    <span style="font-size:12px;color:var(--muted)">Valor UDI (MXN)</span>
+    <input class="edit-input" id="udi-input" value="8.7977" type="number" step="0.0001">
+    <span style="font-size:12px;color:var(--muted)">FX MXN/USD</span>
+    <input class="edit-input" id="fx-input" value="17.50" type="number" step="0.01">
+    <button class="save-btn" onclick="recalcSeguros()">Actualizar</button>
+  </div>
+  <div class="poliza-cards">
+    <div class="poliza-card">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Plan 1 — Semestral · 15 pagos</div>
+      <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--gold);margin-bottom:8px">VI00 0298 4304</div>
+      <div style="font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace" id="p1-usd">$2,493 USD</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px" id="p1-detail">4,959 UDIs · $43,637 MXN</div>
+      <div style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.8">Inicio: Abr 2026 · Prima: $60,000 MXN/semestre<br>Periodo pago: 15 años (termina 2041)<br>Vence: Abr 2053 · SA: 275,000 UDIs</div>
+    </div>
+    <div class="poliza-card">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Plan 2 — Mensual · 33 pagos</div>
+      <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--gold);margin-bottom:8px">VI00 0252 9183</div>
+      <div style="font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace" id="p2-usd">$21,793 USD</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px" id="p2-detail">43,337 UDIs · $381,375 MXN</div>
+      <div style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.8">Inicio: Abr 2020 · Prima: $4,000 MXN/mes<br>Periodo pago: 33 años (termina 2053)<br>Vence: Abr 2053 · SA: 225,000 UDIs</div>
+    </div>
+  </div>
+  <div class="full-chart-box">
+    <div class="chart-title">Proyección UDIs acumuladas hacia los 65 (2053)</div>
+    <div style="position:relative;height:280px"><canvas id="seg-chart"></canvas></div>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted)">🔵 Conservador 1% real &nbsp;|&nbsp; 🟢 Realista 3.5% real &nbsp;|&nbsp; Las UDIs mantienen poder adquisitivo frente a inflación</div>
+  </div>
+  <div class="proj-box">
+    <div class="proj-title">Resumen a los 65 años — Abril 2053</div>
+    <div class="proj-row"><span class="proj-label">🔵 Conservador (1% real garantizado)</span><span class="proj-val" style="color:var(--accent)">~385,000 UDIs · ~$194,000 USD*</span></div>
+    <div class="proj-row"><span class="proj-label">🟢 Realista (3.5% real histórico)</span><span class="proj-val" style="color:var(--green)">~675,000 UDIs · ~$339,000 USD*</span></div>
+    <div class="proj-row"><span class="proj-label">Renta vitalicia estimada</span><span class="proj-val" style="color:var(--gold)">~3,000–3,500 UDIs/mes</span></div>
+    <div class="proj-row"><span class="proj-label">ISR sobre renta mensual</span><span class="proj-val" style="color:var(--green)">$0 — exenta (Art. 93 LISR)</span></div>
+    <div class="proj-note">* Poder adquisitivo de hoy. Pago único causa ISR sobre rendimientos; renta vitalicia es fiscalmente superior.</div>
+  </div>
+</div>
+
+<!-- ==================== WELLS FARGO ==================== -->
+<div id="tab-wf" class="section">
+  <div class="chart-box" style="margin-bottom:20px">
+    <div class="chart-title">Wells Fargo — Fondo de Emergencia</div>
+    <div style="display:flex;align-items:center;gap:48px;margin-top:16px">
+      <div><div style="font-size:42px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent)">$30,000</div><div style="font-size:14px;color:var(--muted);margin-top:4px">USD · Fondo de emergencia</div></div>
+      <div><div style="font-size:13px;color:var(--muted);margin-bottom:6px">Equivalente MXN</div><div style="font-size:28px;font-weight:700;font-family:'JetBrains Mono',monospace">$525,000</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Al tipo $17.50 MXN/USD</div></div>
+    </div>
+  </div>
+  <div class="proj-box">
+    <div class="proj-title">Próximos pasos — Optimización</div>
+    <div class="step-row"><div class="step-num" style="background:rgba(59,127,245,0.2);color:var(--accent)">1</div><div><div style="font-size:13px;font-weight:600">Obtener ITIN</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Vía Certified Acceptance Agent en México. Desbloquea cuentas de alto rendimiento en EE.UU.</div></div></div>
+    <div class="step-row"><div class="step-num" style="background:rgba(0,201,167,0.2);color:var(--accent2)">2</div><div><div style="font-size:13px;font-weight:600">Abrir HYSA</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Marcus by Goldman Sachs o Ally Bank · ~4–5% APY vs rendimiento mínimo actual en WF.</div></div></div>
+    <div class="step-row"><div class="step-num" style="background:rgba(240,180,41,0.2);color:var(--gold)">3</div><div><div style="font-size:13px;font-weight:600">Evaluar CD / T-Bills</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Instrumentos de corto plazo para optimizar rendimiento manteniendo liquidez.</div></div></div>
+  </div>
+</div>
+
+<!-- ==================== PROYECCIONES ==================== -->
+<div id="tab-proyecciones" class="section">
+  <div class="proj-grid">
+    <div class="proj-box">
+      <div class="proj-title">Portafolio de inversión a los 65</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Base: $4,342 USD · DCA $571 USD/mes · CAGR 8% histórico</div>
+      <div class="proj-row"><span class="proj-label">En 5 años — 2031</span><span class="proj-val" style="color:var(--accent)">~$47,000 USD</span></div>
+      <div class="proj-row"><span class="proj-label">En 10 años — 2036</span><span class="proj-val" style="color:var(--accent)">~$111,000 USD</span></div>
+      <div class="proj-row"><span class="proj-label">En 20 años — 2046</span><span class="proj-val" style="color:var(--accent)">~$349,000 USD</span></div>
+      <div class="proj-row"><span class="proj-label">En 27 años — 2053</span><span class="proj-val" style="color:var(--accent2)">~$620,000 USD</span></div>
+      <div class="proj-note">CAGR histórico aproximado. No garantizado.</div>
+    </div>
+    <div class="proj-box">
+      <div class="proj-title">Seguros Monterrey — A los 65</div>
+      <div class="proj-row"><span class="proj-label">🔵 Conservador (1% real)</span><span class="proj-val" style="color:var(--accent)">~$194,000 USD*</span></div>
+      <div class="proj-row"><span class="proj-label">🟢 Realista (3.5% real)</span><span class="proj-val" style="color:var(--green)">~$339,000 USD*</span></div>
+      <div class="proj-row"><span class="proj-label">Renta mensual vitalicia</span><span class="proj-val" style="color:var(--gold)">~$17,000–28,000 MXN/mes</span></div>
+      <div class="proj-row"><span class="proj-label">ISR</span><span class="proj-val" style="color:var(--green)">$0 exento</span></div>
+      <div class="proj-note">* Poder adquisitivo de hoy. Protegido contra inflación por UDIs.</div>
+    </div>
+  </div>
+  <div class="full-chart-box">
+    <div class="chart-title">Portafolio total proyectado — Hacia los 65 (2053)</div>
+    <div style="position:relative;height:280px"><canvas id="proj-chart"></canvas></div>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted)">🟣 Inversiones (Bitso+eToro @ 8%) &nbsp;|&nbsp; 🟡 Seguros Monterrey (3.5% real) &nbsp;|&nbsp; 🔵 Wells Fargo</div>
+  </div>
+  <div class="proj-box">
+    <div class="proj-title">Meta Interactive Brokers</div>
+    <div style="margin:16px 0 8px">
+      <div style="width:100%;background:var(--border);border-radius:100px;height:12px;margin-bottom:8px"><div style="width:43.4%;height:12px;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace"><span>$4,342 USD actual</span><span style="color:var(--accent2);font-weight:700">43.4%</span><span>$10,000 USD meta</span></div>
+    </div>
+    <div class="proj-note" style="margin-top:12px">Al ritmo actual (~$571 USD/mes), la meta se alcanza en aproximadamente <strong style="color:var(--accent2)">10–11 meses</strong> — mediados de 2027. En ese momento evaluar migración a Interactive Brokers (SIPC hasta $500,000 USD).</div>
+  </div>
+</div>
+
+<!-- ==================== DCA ==================== -->
+<div id="tab-dca" class="section">
+  <div class="dca-grid">
+    <div class="dca-box">
+      <div style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px">Distribución DCA — Agosto 2026</div>
+      <div class="theme-card">
+        <div style="font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;font-weight:600">Tema del mes</div>
+        <div style="font-size:20px;font-weight:700;margin-top:4px">Acumulación base</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Presupuesto: $10,000 MXN · ~$571 USD</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;width:50px">QQQ</span><div class="dca-bar-wrap"><div class="dca-bar" style="width:30%;background:var(--accent)"></div></div><span style="font-size:12px;color:var(--muted);width:36px;text-align:right">30%</span><span style="font-size:12px;width:70px;text-align:right;font-family:'JetBrains Mono',monospace">$3,000</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;width:50px">VOO</span><div class="dca-bar-wrap"><div class="dca-bar" style="width:25%;background:var(--accent2)"></div></div><span style="font-size:12px;color:var(--muted);width:36px;text-align:right">25%</span><span style="font-size:12px;width:70px;text-align:right;font-family:'JetBrains Mono',monospace">$2,500</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;width:50px">VHT</span><div class="dca-bar-wrap"><div class="dca-bar" style="width:15%;background:var(--purple)"></div></div><span style="font-size:12px;color:var(--muted);width:36px;text-align:right">15%</span><span style="font-size:12px;width:70px;text-align:right;font-family:'JetBrains Mono',monospace">$1,500</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;width:50px">BRK.B</span><div class="dca-bar-wrap"><div class="dca-bar" style="width:15%;background:var(--gold)"></div></div><span style="font-size:12px;color:var(--muted);width:36px;text-align:right">15%</span><span style="font-size:12px;width:70px;text-align:right;font-family:'JetBrains Mono',monospace">$1,500</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;width:50px">GLD</span><div class="dca-bar-wrap"><div class="dca-bar" style="width:10%;background:var(--orange)"></div></div><span style="font-size:12px;color:var(--muted);width:36px;text-align:right">10%</span><span style="font-size:12px;width:70px;text-align:right;font-family:'JetBrains Mono',monospace">$1,000</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;width:50px">BND</span><div class="dca-bar-wrap"><div class="dca-bar" style="width:5%;background:var(--muted)"></div></div><span style="font-size:12px;color:var(--muted);width:36px;text-align:right">5%</span><span style="font-size:12px;width:70px;text-align:right;font-family:'JetBrains Mono',monospace">$500</span></div>
+      </div>
+    </div>
+    <div class="dca-box">
+      <div style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px">Plan mensual 2026–2027</div>
+      <table style="width:100%">
+        <thead><tr><th style="padding:6px 8px">Mes</th><th style="padding:6px 8px">Tema</th><th style="padding:6px 8px">Estado</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:8px;font-size:12px;font-weight:600;color:var(--accent)">Ago 2026</td><td style="padding:8px;font-size:12px">Acumulación base</td><td style="padding:8px"><span style="color:var(--accent);font-size:11px;font-weight:700">● HOY</span></td></tr>
+          <tr><td style="padding:8px;font-size:12px">Sep 2026</td><td style="padding:8px;font-size:12px">LatAm (MELI, NU)</td><td style="padding:8px"><span style="color:var(--muted);font-size:11px">Pendiente</span></td></tr>
+          <tr><td style="padding:8px;font-size:12px">Oct 2026</td><td style="padding:8px;font-size:12px">Defensivo</td><td style="padding:8px"><span style="color:var(--muted);font-size:11px">Pendiente</span></td></tr>
+          <tr><td style="padding:8px;font-size:12px">Nov 2026</td><td style="padding:8px;font-size:12px">Tech + SMH?</td><td style="padding:8px"><span style="color:var(--muted);font-size:11px">Pendiente</span></td></tr>
+          <tr><td style="padding:8px;font-size:12px">Dic 2026</td><td style="padding:8px;font-size:12px">Cierre de año</td><td style="padding:8px"><span style="color:var(--muted);font-size:11px">Pendiente</span></td></tr>
+          <tr><td style="padding:8px;font-size:12px">Jun 2027</td><td style="padding:8px;font-size:12px">Uber · BSX · IB</td><td style="padding:8px"><span style="color:var(--muted);font-size:11px">En radar</span></td></tr>
+        </tbody>
+      </table>
+      <div class="radar-card">
+        <div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:6px">🎯 EN EL RADAR</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">Nov 2026: SMH — verificar disponibilidad en Bitso<br>Jun 2027: Uber (post-Delivery Hero) y Boston Scientific (BSX)<br>Mid 2027: Migración a IB al llegar a $10,000 USD en acciones</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+function showTab(n){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  const tabs=['dashboard','bitso','etoro','seguros','wf','proyecciones','dca'];
+  document.querySelectorAll('.tab')[tabs.indexOf(n)].classList.add('active');
+}
+function recalcSeguros(){
+  const udi=parseFloat(document.getElementById('udi-input').value);
+  const fx=parseFloat(document.getElementById('fx-input').value);
+  const p1m=Math.round(4959*udi), p2m=Math.round(43337*udi);
+  document.getElementById('p1-usd').textContent='$'+Math.round(p1m/fx).toLocaleString()+' USD';
+  document.getElementById('p1-detail').textContent='4,959 UDIs · $'+p1m.toLocaleString()+' MXN';
+  document.getElementById('p2-usd').textContent='$'+Math.round(p2m/fx).toLocaleString()+' USD';
+  document.getElementById('p2-detail').textContent='43,337 UDIs · $'+p2m.toLocaleString()+' MXN';
+}
+setTimeout(()=>{ document.getElementById('ib-bar').style.width='43.4%'; },400);
+window.addEventListener('load',()=>{
+  const pal=['#a78bfa','#00c9a7','#f0b429'];
+  // Dist chart — active portfolio only
+  const distC=document.getElementById('dist-chart').getContext('2d');
+  new Chart(distC,{
+    type:'doughnut',
+    data:{labels:['Bitso Inv.','eToro','Crypto'],datasets:[{data:[3309,1033,421],backgroundColor:pal,borderWidth:3,borderColor:'#111827'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.toLocaleString()+' USD'}}},cutout:'68%'}
+  });
+  const dl=document.getElementById('dist-legend');
+  ['Bitso Inv.','eToro','Crypto'].forEach((l,i)=>{dl.innerHTML+=`<div class="legend-item"><div class="legend-dot" style="background:${pal[i]}"></div>${l}</div>`;});
+
+  // G/P comparison chart
+  const gpC=document.getElementById('gp-chart').getContext('2d');
+  new Chart(gpC,{
+    type:'bar',
+    data:{
+      labels:['Capital\ninicial','Aportaciones\nnuevas','G/P mercado\npuro','Valor\nactual'],
+      datasets:[
+        {label:'Bitso',data:[1493,1492,315,3309],backgroundColor:'rgba(167,139,250,0.85)',borderRadius:6},
+        {label:'eToro',data:[753,0,278,1033],backgroundColor:'rgba(0,201,167,0.85)',borderRadius:6}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#6b7a9a',font:{size:11},boxWidth:12}},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toLocaleString()+' USD'}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7a9a',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7a9a',font:{size:11},callback:v=>'$'+v.toLocaleString()}}}}
+  });
+
+  // Seguros projection
+  const years=[],cons=[],real=[];
+  let c1=4959,c2=43337,r1=4959,r2=43337;
+  const m2=4000/8.7977;
+  for(let y=2026;y<=2053;y++){
+    years.push(y);cons.push(Math.round(c1+c2));real.push(Math.round(r1+r2));
+    const ap1=y<2041?60000/8.7977:0;
+    c1=(c1+ap1)*1.01;r1=(r1+ap1)*1.035;
+    c2=(c2+m2*12)*1.01;r2=(r2+m2*12)*1.035;
+  }
+  new Chart(document.getElementById('seg-chart'),{
+    type:'line',
+    data:{labels:years,datasets:[
+      {label:'Conservador 1%',data:cons,borderColor:'#3b7ff5',backgroundColor:'rgba(59,127,245,0.08)',fill:true,tension:0.4,pointRadius:0},
+      {label:'Realista 3.5%',data:real,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.08)',fill:true,tension:0.4,pointRadius:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y.toLocaleString()+' UDIs'}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7a9a',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7a9a',font:{size:11},callback:v=>v.toLocaleString()}}}}
+  });
+
+  // Total projection
+  const pyears=[2026,2028,2030,2032,2034,2036,2038,2040,2042,2044,2046,2048,2050,2053];
+  const inv=[],segP=[],wfP=[];
+  pyears.forEach(y=>{
+    const t=y-2026;
+    inv.push(Math.round(4342*Math.pow(1.08,t)+571*12*((Math.pow(1.08,t)-1)/0.08)));
+    segP.push(Math.round(real[Math.min(t,real.length-1)]*8.7977/17.5));
+    wfP.push(30000);
+  });
+  new Chart(document.getElementById('proj-chart'),{
+    type:'bar',
+    data:{labels:pyears,datasets:[
+      {label:'Inversiones',data:inv,backgroundColor:'rgba(167,139,250,0.75)',stack:'s'},
+      {label:'Seguros',data:segP,backgroundColor:'rgba(240,180,41,0.75)',stack:'s'},
+      {label:'Wells Fargo',data:wfP,backgroundColor:'rgba(59,127,245,0.5)',stack:'s'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7a9a',font:{size:11},boxWidth:12}},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toLocaleString()+' USD'}}},scales:{x:{stacked:true,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7a9a',font:{size:11}}},y:{stacked:true,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7a9a',font:{size:11},callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+});
+</script>
+</body>
+</html>
